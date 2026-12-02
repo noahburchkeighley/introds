@@ -1,0 +1,148 @@
+To create code chunk, press Ctrl+Shift+I
+Or manually type three backticks and a curly braces at the end
+
+Load the packages for analysis:
+(Ctrl+Enter to run code chunk or selected code)
+```{python}
+import pandas as pd
+```
+
+If you dont want people to see your code when you render the document use #|echo: false
+
+To import excel data set:
+```{python}
+data = pd.read_excel("../00_data/ParkRunPerformanceData.xlsx")
+
+#If I want to see the top three data entries
+data.head(3)
+```
+
+Now working through task_excel_debug.py
+Finding errors and fixing them
+
+```{python}
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+```
+
+Set the style for plots
+```{python}
+sns.set_theme(style="whitegrid")
+```
+
+Set path to data and read file
+```{python}
+path_to_file = "../00_data/ParkRunPerformanceData.xlsx"
+data = pd.read_excel(path_to_file, sheet_name="Sheet1")
+```
+
+Exploring the data:
+```{python}
+print("--- Head of Data ---")
+print(data.head())
+```
+
+Checking its structure and data types:
+```{python}
+print("\n--- Info ---")
+data.info()
+# I think the \n is new line
+```
+
+Calculating summary statistics:
+```{python}
+print("\n--- Summary Statistics ---")
+print(data.describe())
+```
+
+Renaming columns
+```{python}
+if len(data.columns) >= 2:
+    data.columns = ["date", "runtime"]
+else:
+    print("Warning: Data does not have at least 2 columns to rename.")
+```
+
+Sorting the data
+```{python}
+data_sorted = data.sort_values(by="runtime")
+print("\n--- Sorted data (Ascending) ---")
+print(data_sorted.head())
+```
+
+Calculating summaries manually
+```{python}
+print("\n--- Summary Dates ---")
+print(f"min_date: {data['date'].min()}, max_date: {data['date'].max()}")
+
+print("\n--- Summary Runtimes ---")
+summary_runtimes = pd.Series({
+    "count": data["runtime"].count(),
+    "mean_runtime": data["runtime"].mean(),
+    "slowest": data ["runtime"].max(),
+    "fastest": data["runtime"].min()
+})
+print(summary_runtimes)
+```
+
+Rounding run times to the nearest minute
+```{python}
+data["runtime_mins"] = data["runtime"].round(0)
+print("\n--- Data with Rounded Runtimes ---")
+print(data.head())
+```
+
+Counting frequencies for each value
+```{python}
+freq = data["runtime_mins"].value_counts().sort_index()
+print("\n--- Frequencies ---")
+print(freq)
+```
+
+Quick histogram
+```{python}
+plt.figure()
+plt.hist(data["runtime_mins"], bins=range(14, 34))
+plt.title("Quick Histogram")
+```
+
+Nicer histogram using Seaborn
+```{python}
+
+```
+
+# Nicer histogram using Seaborn
+plt.figure(figsize=(10, 6))
+sns.histplot(
+    data=data, 
+    binwidth=1, # ERROR 5: Missing x="runtime" argument
+    color="steelblue", 
+    edgecolor="white", 
+    alpha=0.7
+)
+plt.title("Park Run Times Distribution\nRecords from Aug 2012 to Aug 2015", fontsize=15)
+plt.xlabel("Run time in seconds")
+plt.ylabel("frequency")
+plt.xlim(14, 33)
+plt.axhline(0, color="grey", linewidth=1)
+plt.figtext(0.8, 0.01, "Source: Andrew Tomlinson", wrap=True, horizontalalignment='center', fontsize=10)
+
+# Have the run times improved?
+plt.figure(figsize=(10, 6))
+data_reg = data.copy()
+data_reg["date_num"] = mdates.date2num(data_reg["date"])
+sns.regplot(
+    data=data_reg,
+    x="date_num",
+    y="run_time", # Will fail due to earlier column name error if not fixed
+    scatter_kws={'s': 10},
+    line_kws={'color': 'blue'}
+)
+ax = plt.gca()
+ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m'))
+plt.title("Run Times over Date")
+
+```{python}
+```
