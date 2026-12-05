@@ -1,0 +1,90 @@
+Create a code chunk with Ctrl+Shift+I
+
+
+```{python}
+import pandas as pd
+```
+
+
+```{python}
+crashes = pd.read_csv("../00_data/crashes.csv")
+crashes.tail()
+```
+
+Because the data file was not in the same folder, I had to do the ../ to like go back a stage 
+
+
+To Look at overview of data use info and descibe
+```{python}
+crashes.info()
+crashes.describe()
+```
+
+
+This is to find the names of differnt types of accident so I can make a subset
+```{python}
+crashes["vehicle_type"].unique()
+crashes["casualty_type"].unique()
+```
+
+
+To make a different group:
+```{python}
+crashes_filtered = crashes[crashes["casualty_type"] == "cyclist"]
+```
+
+```{python}
+crashes_filtered.head()
+```
+
+
+Now to make a dataframe of justr dark  crashes
+
+```{python}
+crashes["dark"].unique()
+```
+
+That was to show me the array of options for that variable - it was true or false. Now I will make that dataframe
+
+```{python}
+crashes_dark = crashes[crashes["dark"] == True]
+crashes_dark.head()
+```
+
+now the final dataframe of dark and cyclists
+
+```{python}
+crashes_dark_cyclists = crashes[
+    (crashes["casualty_type"] == "cyclist") & (crashes["dark"] == True)
+]
+crashes_dark_cyclists.describe()
+```
+
+now i want to create a summary table that shows the median age by casualty type
+
+```{python}
+crashes_by_type = (
+    crashes.groupby("casualty_type")["casualty_age"]
+    .median()
+    .reset_index(name="median_age")
+)
+crashes_by_type
+```
+
+
+
+Now onto data Visulisation:
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+```
+
+New Dataset:
+
+```{python}
+crashes = pd.read_csv("https://github.com/itsleeds/introds/releases/download/v2/crashes-leeds.csv")
+```
+
+Visulisation to be continued.
